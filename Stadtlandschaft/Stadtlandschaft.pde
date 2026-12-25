@@ -1,47 +1,47 @@
 /**
  * STADTLANDSCHAFT
- * Generative, gemalt wirkende Häuserlandschaften für den Druck.
- * Für Processing 4 (Java-Modus), keine Zusatzbibliotheken nötig.
+ * Generative cityscapes with a painted look, made for printing.
+ * For Processing 4 (Java mode), no extra libraries needed.
  *
- * Tasten
- *   Leertaste  neues Bild              Z  vorheriges Bild
- *   1 / 2      Stil: Altstadt / Hügeldorf
- *   P          nächste Farbpalette
- *   S          Druckdatei speichern (Ordner "druck", Auflösung siehe unten)
- *   V          kleine Vorschau speichern
- *   H          Tastenhilfe ein/aus
+ * Keys
+ *   Space      new image               Z  previous image
+ *   1 / 2      style: old town / hill village
+ *   P          next color palette
+ *   S          save print file (folder "prints", resolution see below)
+ *   V          save small preview
+ *   H          toggle key help
  *
- * Das Bild ist nur durch SAMEN, STIL, PALETTE und das Papierformat bestimmt.
- * Alle vier stehen im Dateinamen, jedes Bild lässt sich also wiederholen.
+ * An image is defined by SEED, STYLE, PALETTE, the paper format and the
+ * tuning values below. The first four are part of the file name.
  */
 
-// ---------- Druck ----------
-String FORMAT      = "A3";   // A5 A4 A3 A2 A1, 30x40, 40x50, 50x70 (cm)
-boolean QUER       = false;  // true = Querformat
-int    DPI         = 300;
-float  RAND_MM     = 0;      // weisser Rand rundum (Passepartout-Wirkung)
-float  BESCHNITT_MM = 0;     // für Druckereien meist 3; nur ohne Rand sinnvoll
+// ---------- Print ----------
+String  FORMAT     = "A3";    // A5 A4 A3 A2 A1, 30x40, 40x50, 50x70 (cm)
+boolean LANDSCAPE  = false;   // true = landscape orientation
+int     DPI        = 300;
+float   MARGIN_MM  = 0;       // white margin all around (passe-partout look)
+float   BLEED_MM   = 0;       // print shops usually want 3; only useful without a margin
 
-// ---------- Startbild ----------
-int SAMEN   = 4515;
-int STIL    = 1;             // 1 = Altstadt, 2 = Hügeldorf
-int PALETTE = 0;             // 0 Fiesta, 1 Sonne, 2 Nacht, 3 Pastell
+// ---------- Initial image ----------
+int     SEED       = 4515;
+int     STYLE      = 1;       // 1 = old town, 2 = hill village
+int     PALETTE    = 0;       // 0 Fiesta, 1 Sun, 2 Night, 3 Pastel
 
-// ---------- Regler (1.0 = Vorgabe des Stils) ----------
-float HAUSGROESSE = 1.0;     // kleiner = mehr und kleinere Häuser
-float SCHIEFE     = 1.0;     // wie krumm die Häuser stehen
-float PINSEL      = 1.0;     // Stärke von Pinselstrich und Farbflecken
-float PAPIER      = 1.0;     // Stärke der Papierstruktur
+// ---------- Tuning (1.0 = style default) ----------
+float   HOUSE_SIZE = 1.0;     // smaller = more and smaller houses
+float   SLANT      = 1.0;     // how crooked the houses are
+float   BRUSH      = 1.0;     // strength of brush strokes and color blotches
+float   PAPER      = 1.0;     // strength of the paper texture
 
-Szene szene;
-PImage vorschau;
-boolean hilfe = true;
-boolean neuBauen = true;
-volatile boolean speichert = false;
-ArrayList<Integer> verlauf = new ArrayList<Integer>();
+Scene scene;
+PImage preview;
+boolean showHelp = true;
+boolean needsRebuild = true;
+volatile boolean saving = false;
+ArrayList<Integer> history = new ArrayList<Integer>();
 
 void settings() {
-  float[] mm = papierMM();
+  float[] mm = paperMM();
   float s = min(displayWidth * 0.85 / mm[0], displayHeight * 0.82 / mm[1]);
   size(round(mm[0] * s), round(mm[1] * s));
 }
@@ -51,21 +51,21 @@ void setup() {
 }
 
 void draw() {
-  if (neuBauen) {
-    neuBauen = false;
-    szene = new Szene(SAMEN, STIL, PALETTE);
-    vorschau = new PImage(rendern(szene, width, height));
+  if (needsRebuild) {
+    needsRebuild = false;
+    scene = new Scene(SEED, STYLE, PALETTE);
+    preview = new PImage(renderScene(scene, width, height));
   }
-  image(vorschau, 0, 0);
-  if (hilfe) zeigeHilfe();
-  surface.setTitle((speichert ? "Speichert Druckdatei ...  " : "") + "Stadtlandschaft  " + kennung());
+  image(preview, 0, 0);
+  if (showHelp) drawHelp();
+  surface.setTitle((saving ? "Saving print file ...  " : "") + "Stadtlandschaft  " + imageId());
 }
 
-void zeigeHilfe() {
-  String t = "Leertaste  neues Bild     Z  zurück\n"
-    + "1 / 2  Stil     P  Palette: " + PALETTEN[PALETTE].name + "\n"
-    + "S  Druckdatei " + FORMAT + ", " + DPI + " dpi     V  Vorschau\n"
-    + "H  Hilfe ausblenden";
+void drawHelp() {
+  String t = "Space  new image     Z  back\n"
+    + "1 / 2  style     P  palette: " + PALETTES[PALETTE].name + "\n"
+    + "S  print file " + FORMAT + ", " + DPI + " dpi     V  preview\n"
+    + "H  hide help";
   noStroke();
   fill(20, 20, 30, 215);
   rect(12, 12, 330, 92, 6);
@@ -78,24 +78,24 @@ void zeigeHilfe() {
 
 void keyPressed() {
   if (key == ' ') {
-    verlauf.add(SAMEN);
-    SAMEN = (int) (Math.random() * 1000000);  // unabhängig von randomSeed()
-    neuBauen = true;
-  } else if ((key == 'z' || key == 'Z') && verlauf.size() > 0) {
-    SAMEN = verlauf.remove(verlauf.size() - 1);
-    neuBauen = true;
+    history.add(SEED);
+    SEED = (int) (Math.random() * 1000000);  // independent of randomSeed()
+    needsRebuild = true;
+  } else if ((key == 'z' || key == 'Z') && history.size() > 0) {
+    SEED = history.remove(history.size() - 1);
+    needsRebuild = true;
   } else if (key == '1' || key == '2') {
-    STIL = key - '0';
-    neuBauen = true;
+    STYLE = key - '0';
+    needsRebuild = true;
   } else if (key == 'p' || key == 'P') {
-    PALETTE = (PALETTE + 1) % PALETTEN.length;
-    neuBauen = true;
+    PALETTE = (PALETTE + 1) % PALETTES.length;
+    needsRebuild = true;
   } else if (key == 'h' || key == 'H') {
-    hilfe = !hilfe;
+    showHelp = !showHelp;
   } else if (key == 'v' || key == 'V') {
-    vorschau.save(sketchPath("druck/vorschau_" + kennung() + ".png"));
-  } else if ((key == 's' || key == 'S') && !speichert && !neuBauen) {
-    speichert = true;
-    thread("druckSpeichern");
+    preview.save(sketchPath("prints/preview_" + imageId() + ".png"));
+  } else if ((key == 's' || key == 'S') && !saving && !needsRebuild) {
+    saving = true;
+    thread("savePrint");
   }
 }

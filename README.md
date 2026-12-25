@@ -1,38 +1,38 @@
 # Stadtlandschaft
 
-Generative Stadtlandschaften als hochauflösende Druckgrafik, umgesetzt als Processing-Sketch.
+Generative cityscapes as high-resolution art prints, built as a Processing sketch. *Stadtlandschaft* is German for cityscape.
 
-| Stil 1: Altstadt | Stil 2: Hügeldorf |
+| Style 1: old town | Style 2: hill village |
 | --- | --- |
-| ![Altstadt](bilder/altstadt.jpg) | ![Hügeldorf](bilder/huegeldorf.jpg) |
+| ![Old town](images/old-town.jpg) | ![Hill village](images/hill-village.jpg) |
 
-## Starten
+## Getting started
 
-`Stadtlandschaft/Stadtlandschaft.pde` in [Processing 4](https://processing.org/download) öffnen und ausführen. Zusatzbibliotheken sind nicht nötig.
+Open `Stadtlandschaft/Stadtlandschaft.pde` in [Processing 4](https://processing.org/download) and run it. No extra libraries are needed.
 
-| Taste | Wirkung |
+| Key | Action |
 | --- | --- |
-| Leertaste | neues Bild |
-| `Z` | vorheriges Bild |
-| `1` / `2` | Stil Altstadt / Hügeldorf |
-| `P` | nächste Palette (Fiesta, Sonne, Nacht, Pastell) |
-| `S` | Druckdatei im Ordner `Stadtlandschaft/druck` speichern |
-| `V` | Vorschau speichern |
-| `H` | Tastenhilfe ein/aus |
+| Space | new image |
+| `Z` | previous image |
+| `1` / `2` | old town / hill village style |
+| `P` | next palette (Fiesta, Sun, Night, Pastel) |
+| `S` | save print file to `Stadtlandschaft/prints` |
+| `V` | save preview |
+| `H` | toggle key help |
 
-## Einstellen
+## Settings
 
-Oben in `Stadtlandschaft.pde` stehen Papierformat (A5 bis A1, 30x40, 40x50, 50x70 oder ein eigenes Mass in cm), Querformat, dpi, weisser Rand und Beschnitt, dazu Regler für Hausgrösse, Schiefe, Pinselstrich und Papierstruktur.
+The top of `Stadtlandschaft.pde` holds the paper format (A5 to A1, 30x40, 40x50, 50x70 or a custom size in cm), landscape orientation, dpi, white margin and bleed, plus tuning values for house size, slant, brush strokes and paper texture.
 
-Samen, Stil, Palette und Format stehen im Dateinamen jeder Druckdatei. Mit denselben Werten und Reglern entsteht dasselbe Bild wieder. Die Druckdateien sind PNG in sRGB.
+Seed, style, palette and format are part of every print file name. The same values and tuning always produce the same image. Print files are PNGs in sRGB.
 
-## Aufbau
+## Structure
 
-| Datei | Inhalt |
+| File | Content |
 | --- | --- |
-| `Stadtlandschaft.pde` | Einstellungen, Fenster, Tasten |
-| `Szene.pde` | Anordnung der Häuser, Schatten, Fenster, Türen, Treppen, Masten |
-| `Haus.pde` | Geometrie der Haustypen |
-| `Malerei.pde` | Pinselstrich und Papierstruktur |
-| `Farben.pde` | Paletten |
-| `Druck.pde` | Formate, Rendern, PNG-Export |
+| `Stadtlandschaft.pde` | settings, window, keys |
+| `Scene.pde` | house layout, shadows, windows, doors, stairs, poles |
+| `House.pde` | geometry of the house types |
+| `Painting.pde` | brush strokes and paper texture |
+| `Colors.pde` | palettes |
+| `Print.pde` | formats, rendering, PNG export |
